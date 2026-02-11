@@ -143,3 +143,8 @@ app.get('/api/messages/:room', async (req, res) => {
         res.status(500).json({ message: 'Error fetching messages' });
     }
 });
+
+// Default Route
+app.get('/', (req, res) => {
+    res.sendFile(path.join(__dirname, 'views', 'index.html'));
+});
