@@ -22,11 +22,66 @@ mongoose.connect('mongodb+srv://israelosunkoya_db_user:Israeldb24@cluster0.e25ln
 .then(() => console.log('MongoDB Connected'))
 .catch(err => console.log('MongoDB Error:', err));
 
+// Socket.io Connection
 io.on('connection', (socket) => {
-    console.log('New user connected');
+    console.log('New user connected:', socket.id);
     
+    // Join Room
+    socket.on('joinRoom', (data) => {
+        socket.join(data.room);
+        console.log(`${data.username} joined room: ${data.room}`);
+        
+        // Notify room
+        socket.to(data.room).emit('message', {
+            from_user: 'System',
+            message: `${data.username} has joined the room`,
+            date_sent: new Date().toLocaleString()
+        });
+    });
+
+    // Leave Room
+    socket.on('leaveRoom', (data) => {
+        socket.leave(data.room);
+        console.log(`${data.username} left room: ${data.room}`);
+        
+        // Notify room
+        socket.to(data.room).emit('message', {
+            from_user: 'System',
+            message: `${data.username} has left the room`,
+            date_sent: new Date().toLocaleString()
+        });
+    });
+
+    // Chat Message
+    socket.on('chatMessage', async (data) => {
+        try {
+            // Save message to MongoDB
+            const newMessage = new GroupMessage({
+                from_user: data.from_user,
+                room: data.room,
+                message: data.message
+            });
+            await newMessage.save();
+
+            // Broadcast to room
+            io.to(data.room).emit('message', {
+                from_user: data.from_user,
+                message: data.message,
+                room: data.room,
+                date_sent: newMessage.date_sent
+            });
+        } catch (error) {
+            console.log('Error saving message:', error);
+        }
+    });
+
+    // Typing Indicator
+    socket.on('typing', (data) => {
+        socket.to(data.room).emit('userTyping', { username: data.username });
+    });
+
     socket.on('disconnect', () => {
-        console.log('User disconnected');
+        console.log('User disconnected:', socket.id);
     });
 });
 
@@ -76,5 +131,15 @@ app.post('/api/login', async (req, res) => {
         });
     } catch (error) {
         res.status(500).json({ message: 'Server error' });
+    }
+});
+
+// Get Messages by Room
+app.get('/api/messages/:room', async (req, res) => {
+    try {
+        const messages = await GroupMessage.find({ room: req.params.room }).sort({ date_sent: 1 });
+        res.status(200).json(messages);
+    } catch (error) {
+        res.status(500).json({ message: 'Error fetching messages' });
     }
 });
