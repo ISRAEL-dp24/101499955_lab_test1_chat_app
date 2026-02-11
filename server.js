@@ -55,3 +55,26 @@ app.post('/api/signup', async (req, res) => {
         res.status(500).json({ message: 'Server error' });
     }
 });
+
+// Login Route
+app.post('/api/login', async (req, res) => {
+    try {
+        const { username, password } = req.body;
+        
+        const user = await User.findOne({ username, password });
+        if (!user) {
+            return res.status(400).json({ message: 'Invalid username or password' });
+        }
+
+        res.status(200).json({ 
+            message: 'Login successful',
+            user: {
+                username: user.username,
+                firstname: user.firstname,
+                lastname: user.lastname
+            }
+        });
+    } catch (error) {
+        res.status(500).json({ message: 'Server error' });
+    }
+});
