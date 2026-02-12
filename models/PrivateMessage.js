@@ -1,9 +1,7 @@
 const mongoose = require('mongoose');
-
 const privateMessageSchema = new mongoose.Schema({
     from_user: {
-        type: String,
-        required: true
+        type: String,required: true
     },
     to_user: {
         type: String,

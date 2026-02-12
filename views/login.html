@@ -40,11 +40,11 @@
         document.getElementById('loginForm').addEventListener('submit', async (e) => {
             e.preventDefault();
             
+
             const loginData = {
                 username: document.getElementById('username').value,
                 password: document.getElementById('password').value
             };
-
             try {
                 const response = await fetch('/api/login', {
                     method: 'POST',
@@ -54,17 +54,16 @@
 
                 const data = await response.json();
                 const messageDiv = document.getElementById('message');
-
                 if (response.ok) {
-                    // Store user session in localStorage
+                    //store session
                     localStorage.setItem('user', JSON.stringify(data.user));
-                    messageDiv.innerHTML = '<div class="alert alert-success">Login successful! Redirecting...</div>';
-                    setTimeout(() => window.location.href = 'chat.html', 2000);
+                    messageDiv.innerHTML = '<div class="alert alert-success">Login successful!</div>';
+                    setTimeout(() => window.location.href ='chat.html',2000);
                 } else {
                     messageDiv.innerHTML = `<div class="alert alert-danger">${data.message}</div>`;
                 }
             } catch (error) {
-                document.getElementById('message').innerHTML = '<div class="alert alert-danger">Error during login</div>';
+                document.getElementById('message').innerHTML = '<div class="alert alert-danger">Error occur during login</div>';
             }
         });
     </script>

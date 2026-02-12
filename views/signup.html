@@ -17,7 +17,7 @@
                     <div class="card-body">
                         <form id="signupForm">
                             <div class="mb-3">
-                                <label class="form-label">Username</label>
+                                <label class="form-label">Username.</label>
                                 <input type="text" class="form-control" id="username" required>
                             </div>
                             <div class="mb-3">
@@ -35,7 +35,7 @@
                             <button type="submit" class="btn btn-primary w-100">Sign Up</button>
                         </form>
                         <div class="mt-3 text-center">
-                            <p>Already have an account? <a href="login.html">Login</a></p>
+                            <p>already have an account? <a href="login.html">Login</a></p>
                         </div>
                         <div id="message" class="mt-3"></div>
                     </div>
@@ -54,7 +54,6 @@
                 lastname: document.getElementById('lastname').value,
                 password: document.getElementById('password').value
             };
-
             try {
                 const response = await fetch('/api/signup', {
                     method: 'POST',
@@ -64,15 +63,14 @@
 
                 const data = await response.json();
                 const messageDiv = document.getElementById('message');
-
                 if (response.ok) {
-                    messageDiv.innerHTML = '<div class="alert alert-success">Signup successful! Redirecting to login...</div>';
-                    setTimeout(() => window.location.href = 'login.html', 2000);
+                    messageDiv.innerHTML = '<div class="alert alert-success">Signup successful!</div>';
+                    setTimeout(() => window.location.href ='login.html', 2000);
                 } else {
                     messageDiv.innerHTML = `<div class="alert alert-danger">${data.message}</div>`;
                 }
             } catch (error) {
-                document.getElementById('message').innerHTML = '<div class="alert alert-danger">Error during signup</div>';
+                document.getElementById('message').innerHTML = '<div class="alert alert-danger">Error occur during signup</div>';
             }
         });
     </script>
